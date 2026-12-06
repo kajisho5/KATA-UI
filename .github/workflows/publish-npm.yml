@@ -8,7 +8,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write # for npm provenance
+  id-token: write # npm trusted publishing (no stored npm token) and provenance
 
 jobs:
   publish:
@@ -18,7 +18,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24 # its bundled npm (11.5.1+) does the trusted-publishing OIDC exchange
           registry-url: https://registry.npmjs.org
 
       - name: Check whether this version is already on npm
@@ -38,8 +38,6 @@ jobs:
       - name: Publish
         if: steps.check.outputs.exists == 'false'
         working-directory: cli
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --provenance --access public
 
       - name: Confirm
